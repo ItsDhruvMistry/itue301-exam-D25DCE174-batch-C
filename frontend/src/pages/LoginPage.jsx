@@ -2,26 +2,57 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    if (!email || !password || (isRegister && !name)) {
-      setError('Please fill in all required fields.');
-      return;
+    setSuccess('');
+    setLoading(true);
+
+    try {
+      if (isRegister) {
+        const res = await fetch(`${API_URL}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, phone }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || 'Registration failed');
+        }
+        setSuccess('Registration successful! Please login.');
+        setIsRegister(false);
+      } else {
+        const res = await fetch(`${API_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || 'Login failed');
+        }
+        login(data.customer, data.token);
+        navigate('/my-parcels');
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
-    // Placeholder local login for Task 1; wired to API in Task 2
-    login({ name: name || 'Customer', email, role: 'customer' }, 'demo-token');
-    navigate('/my-parcels');
   }
 
   return (
@@ -29,6 +60,7 @@ export default function LoginPage() {
       <div className="form-card">
         <h2>{isRegister ? 'Register Account' : 'SwiftParcel Login'}</h2>
         {error && <p className="error-msg">{error}</p>}
+        {success && <p className="success-msg">{success}</p>}
         <form onSubmit={handleSubmit}>
           {isRegister && (
             <div className="form-group">
@@ -73,8 +105,8 @@ export default function LoginPage() {
               />
             </div>
           )}
-          <button type="submit" className="btn-primary">
-            {isRegister ? 'Register' : 'Login'}
+          <button type="submit" className="btn-primary" disabled={loading}>
+            {loading ? 'Please wait...' : isRegister ? 'Register' : 'Login'}
           </button>
         </form>
         <p className="toggle-text">
@@ -85,6 +117,7 @@ export default function LoginPage() {
             onClick={() => {
               setIsRegister(!isRegister);
               setError('');
+              setSuccess('');
             }}
           >
             {isRegister ? 'Login' : 'Register'}
