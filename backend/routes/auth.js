@@ -1,39 +1,30 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const Customer = require('../models/Customer');
 
 const router = express.Router();
-
-// Temporary in-memory store for Task 3; replaced by Mongoose Customer model in Task 4
-const customers = [];
 
 router.post('/register', async (req, res, next) => {
   try {
     const { name, email, password, phone } = req.body;
-    if (!name || !email || !password) {
-      return res.status(400).json({ success: false, message: 'name, email, and password are required' });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-    if (customers.find((c) => c.email === normalizedEmail)) {
-      return res.status(409).json({ success: false, message: 'Email already registered' });
+    if (!password) {
+      return res.status(400).json({ success: false, message: 'Password is required' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const customer = {
-      id: String(Date.now()),
+    const customer = await Customer.create({
       name,
-      email: normalizedEmail,
+      email,
       password: hashedPassword,
-      phone: phone || '',
-      role: 'customer',
-    };
-    customers.push(customer);
+      phone,
+      role: 'customer', // Always customer regardless of request body
+    });
 
     return res.status(201).json({
       success: true,
       customer: {
-        id: customer.id,
+        id: customer._id,
         name: customer.name,
         email: customer.email,
         phone: customer.phone,
@@ -49,11 +40,10 @@ router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'email and password are required' });
+      return res.status(400).json({ success: false, message: 'Email and password are required' });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-    const customer = customers.find((c) => c.email === normalizedEmail);
+    const customer = await Customer.findOne({ email: email.trim().toLowerCase() }).select('+password');
     if (!customer) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
@@ -64,7 +54,7 @@ router.post('/login', async (req, res, next) => {
     }
 
     const token = jwt.sign(
-      { id: customer.id, role: customer.role },
+      { id: customer._id, role: customer.role },
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
@@ -73,7 +63,7 @@ router.post('/login', async (req, res, next) => {
       success: true,
       token,
       customer: {
-        id: customer.id,
+        id: customer._id,
         name: customer.name,
         email: customer.email,
         phone: customer.phone,
