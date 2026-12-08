@@ -7,6 +7,9 @@ const authRoutes = require('./routes/auth');
 const hubRoutes = require('./routes/hubs');
 const parcelRoutes = require('./routes/parcels');
 
+// Register EventEmitter notification listener once at server start
+require('./listeners/notificationListener');
+
 const app = express();
 
 // Middleware pipeline: requestLogger -> express.json() -> routes -> 404 -> error handler
