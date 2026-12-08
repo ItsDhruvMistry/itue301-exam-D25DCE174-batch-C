@@ -30,15 +30,18 @@ export default function ParcelCard({
       </div>
 
       <div className="parcel-card-body">
-        <p><strong>Destination:</strong> {destinationCity}</p>
-        <p><strong>Weight:</strong> {weightKg} kg</p>
+        <p><strong>Destination:</strong> <span>{destinationCity}</span></p>
+        <p><strong>Weight:</strong> <span>{weightKg} kg</span></p>
         <p>
-          <strong>Service:</strong> {serviceType}
-          {serviceType === 'express' && (
-            <span className="express-tag">EXPRESS</span>
-          )}
+          <strong>Service:</strong>
+          <span>
+            {serviceType}
+            {serviceType === 'express' && (
+              <span className="express-tag">EXPRESS</span>
+            )}
+          </span>
         </p>
-        <p><strong>Charge:</strong> Rs. {charge}</p>
+        <p><strong>Charge:</strong> <span>₹{charge}</span></p>
       </div>
 
       {status === 'booked' && (

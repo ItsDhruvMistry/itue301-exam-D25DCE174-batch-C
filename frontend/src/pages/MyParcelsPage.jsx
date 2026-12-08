@@ -36,7 +36,7 @@ export default function MyParcelsPage() {
         }
         setParcels(data.parcels || []);
       } catch (err) {
-        setError(err.message);
+        setError('Unable to load your parcels. Please try again.');
       } finally {
         setLoading(false);
       }

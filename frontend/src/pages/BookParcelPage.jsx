@@ -143,7 +143,8 @@ export default function BookParcelPage() {
             </select>
           </div>
           <div className="estimate-box">
-            <strong>Estimated Charge:</strong> Rs. {estimate}
+            <strong>Estimated charge:</strong>
+            <span>₹{estimate}</span>
           </div>
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? 'Booking...' : 'Book Parcel'}
